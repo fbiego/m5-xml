@@ -1,0 +1,9 @@
+{
+  "screens": [
+    {
+      "name": "Test",
+      "total_size": 8135,
+      "manifest": "screen_test/manifest.json"
+    }
+  ]
+}

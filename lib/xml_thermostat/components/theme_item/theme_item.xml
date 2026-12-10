@@ -1,0 +1,28 @@
+<component>
+	<previews>
+		<preview width="320" height="240" style_bg_color="0xeee" />
+	</previews>
+
+	<api>
+		<!-- Add your API here here. For example 
+		<prop name="prop1" type="int" default="0" help="What is this property?"/>
+		-->
+		<prop name="theme" type="string" default="Default" />
+		<prop name="status" type="string" default="Local" />
+	</api>
+
+	<styles>
+		<style name="style_base" width="100%" height="40" border_width="0" />
+	</styles>
+
+	<view
+		extends="lv_button"
+		style_bg_color="{subject_accent_color}"
+		style_text_color="{subject_text_color}"
+	>
+		<!-- Add widgets/components here -->
+		<style name="style_base" />
+		<lv_label text="$theme" align="left_mid" />
+		<lv_label text="$status" align="right_mid" />
+	</view>
+</component>

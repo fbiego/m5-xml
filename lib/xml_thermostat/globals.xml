@@ -1,0 +1,41 @@
+<globals>
+	<api>
+		<!-- Add <enumdefs> here -->
+	</api>
+
+	<consts />
+
+	<subjects>
+		<!-- Add <int>, <string>, or <float> subjects here -->
+		<int name="subject_room" value="21" />
+		<int name="subject_temp" value="22" />
+
+		<color name="subject_bg_color" value="0x1b2733" />
+		<color name="subject_text_color" value="0xffffff" />
+		<color name="subject_accent_color" value="0x26a69a" />
+	</subjects>
+
+	<images>
+		<!-- Add <file> or <data> tags here -->
+
+		<data
+			name="img_lvgl"
+			src_path="images/img_lvgl.png"
+			color_format="a1"
+		/>
+	</images>
+
+	<fonts>
+		<!-- Add <bin> , <tiny_ttf>, <freetype> tags here -->
+		<bin
+			name="font_sony_24"
+			src_path="fonts/Sony_Sketch_EF.ttf"
+			size="24"
+			as_file="true"
+			bpp="4"
+			symbols="°"
+		/>
+	</fonts>
+
+	<styles />
+</globals>

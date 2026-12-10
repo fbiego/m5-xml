@@ -1,0 +1,11 @@
+{
+  "name": "Test",
+  "total_size": 8135,
+  "fonts": [
+    "font_sony_24.bin"
+  ],
+  "images": [
+    "img_lvgl.bin"
+  ],
+  "entry": "screen_test.xml"
+}
