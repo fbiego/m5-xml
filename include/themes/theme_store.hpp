@@ -32,5 +32,6 @@ bool installed(const String & id);
 String screen_path(const String & id);
 bool read_assets(const String & id, Assets & assets);
 void remove_theme(const String & id);
+bool remove_downloaded_themes();
 
 } // namespace theme_store

@@ -89,14 +89,16 @@ static inline int32_t xml_thermostat_style_transition_bezier_path_helper(const l
  * Fonts
  *----------------*/
 
-
+/* Targets: any */
+extern lv_font_t * font_sony_24;
 
 
 /*----------------
  * Images
  *----------------*/
 
-
+/* Targets: any */
+extern const void * img_lvgl;
 
 /*----------------
  * Subjects

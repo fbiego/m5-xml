@@ -51,10 +51,10 @@ String theme_dir(const String & id) {
   return String(directory) + "/" + id;
 }
 
-void remove_folder(const String & path) {
+bool remove_folder(const String & path) {
   File folder = LittleFS.open(path);
   if (!folder || !folder.isDirectory()) {
-    return;
+    return false;
   }
   std::vector<String> files;
   for (String name = folder.getNextFileName(); name.length(); name = folder.getNextFileName()) {
@@ -64,7 +64,7 @@ void remove_folder(const String & path) {
   for (const String & file : files) {
     LittleFS.remove(file.c_str());
   }
-  LittleFS.rmdir(path.c_str());
+  return LittleFS.rmdir(path.c_str());
 }
 
 using Json = std::unique_ptr<cJSON, decltype(&cJSON_Delete)>;
@@ -198,7 +198,7 @@ esp_err_t receive_data(esp_http_client_event_t * event) {
   if (transfer.package_received) {
     *transfer.package_received += size;
     const size_t percent = *transfer.package_received * 100 / transfer.package_total;
-    job_progress.store(std::min<size_t>(99, percent));
+    job_progress.store(std::max(job_progress.load(), static_cast<int>(std::min<size_t>(99, percent))));
   }
   return ESP_OK;
 }
@@ -236,7 +236,6 @@ bool download(const String & url, const String & path, size_t limit,
   }
   if (!success) {
     LittleFS.remove(path.c_str());
-
   }
   return success;
 }
@@ -274,7 +273,7 @@ bool download_theme(const Theme & theme) {
     }
   }
   if (success) {
-    success = received == manifest.total_size && LittleFS.rename(download_dir, theme_dir(theme.id).c_str());
+    success = LittleFS.rename(download_dir, theme_dir(theme.id).c_str());
   }
   if (success) {
     job_progress.store(100);
@@ -392,6 +391,32 @@ void remove_theme(const String & id) {
   if (valid_id(id)) {
     remove_folder(theme_dir(id));
   }
+}
+
+bool remove_downloaded_themes() {
+  File folder = LittleFS.open(directory);
+  if (!folder || !folder.isDirectory()) {
+    return false;
+  }
+
+  std::vector<String> downloads;
+  bool is_directory = false;
+  for (String path = folder.getNextFileName(&is_directory); path.length();
+       path = folder.getNextFileName(&is_directory)) {
+    const String id = path.substring(path.lastIndexOf('/') + 1);
+    if (is_directory && (valid_id(id) || path == download_dir)) {
+      downloads.push_back(std::move(path));
+    }
+  }
+  folder.close();
+
+  bool removed = true;
+  for (const String & path : downloads) {
+    if (!remove_folder(path)) {
+      removed = false;
+    }
+  }
+  return removed;
 }
 
 } // namespace theme_store

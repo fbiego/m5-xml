@@ -210,6 +210,10 @@ def stage_package(stage, folder, source, assets, font_converter):
         shutil.copyfile(source, stage / source.name)
         staged.add(Path(source.name))
     obsolete = old_assets - staged
+    for suffix in (".c", ".h"):
+        generated = Path(f"{source.stem}_gen{suffix}")
+        if (folder / generated).is_file():
+            obsolete.add(generated)
     replaced = staged | obsolete | {Path("manifest.json")}
     existing_size = sum(
         path.stat().st_size for path in folder.rglob("*")

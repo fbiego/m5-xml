@@ -39,6 +39,8 @@ python3 scripts/package_screens.py
 
 The script skips `screen_default` and `screen_selector`. It writes
 `screens/index.json` and a `manifest.json` in each packaged screen folder.
+It removes the screen's generated `_gen.c` and `_gen.h` files from the
+package folder.
 Use `--output build/screens` for a separate upload tree that includes a copy
 of each entry XML. Use `--font-converter /path/to/lv_font_conv` if the
 converter is outside your PATH.

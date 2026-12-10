@@ -14,7 +14,6 @@ namespace {
 constexpr char default_id[] = "default";
 constexpr char preference_key[] = "theme";
 constexpr size_t no_row = static_cast<size_t>(-1);
-constexpr uint32_t catalog_retry_ms = 30000;
 
 enum class Job { None, Catalog, Download };
 enum class Activation { Success, LoadFailed, SaveFailed };
@@ -29,6 +28,7 @@ lv_obj_t * home;
 lv_obj_t * selector;
 lv_obj_t * list;
 lv_obj_t * catalog_label;
+lv_obj_t * remove_button;
 std::vector<theme_store::Theme> themes;
 std::vector<ThemeRow> rows;
 String active_id = default_id;
@@ -38,10 +38,6 @@ size_t downloading = no_row;
 int shown_progress = -1;
 Job job = Job::None;
 bool storage_ready;
-bool catalog_attempted;
-bool catalog_current;
-bool was_online;
-uint32_t last_catalog_attempt;
 
 void navigate(bool show_selector) {
   lv_screen_load_anim(show_selector ? selector : home,
@@ -183,12 +179,23 @@ lv_obj_t * load_cached_screen(const String & id, const String & scope) {
   return screen;
 }
 
-Activation activate(const String & id, bool save) {
+void load_selected_screen(lv_obj_t * screen, bool open_screen) {
+  if (screen == builtin_screen) {
+    lv_subject_set_color(subject_bg_color, lv_color_hex(0x1b2733));
+    lv_subject_set_color(subject_text_color, lv_color_hex(0xffffff));
+    lv_subject_set_color(subject_accent_color, lv_color_hex(0x26a69a));
+  }
+  if (open_screen) {
+    lv_screen_load(screen);
+  }
+}
+
+Activation activate(const String & id, bool save, bool open_screen = true) {
   if (id == active_id) {
     if (save && !prefs.putString(preference_key, id.c_str())) {
       return Activation::SaveFailed;
     }
-    lv_screen_load(home);
+    load_selected_screen(home, open_screen);
     return Activation::Success;
   }
   const bool builtin = id == default_id;
@@ -210,7 +217,7 @@ Activation activate(const String & id, bool save) {
   }
   lv_obj_t * previous = home;
   home = screen;
-  lv_screen_load(home);
+  load_selected_screen(home, open_screen);
   if (previous != builtin_screen) {
     lv_obj_delete(previous);
     lv_xml_unregister_component(active_scope.c_str());
@@ -255,6 +262,7 @@ void select_row(size_t row) {
     downloading = row;
     shown_progress = -1;
     job = Job::Download;
+    lv_obj_add_state(remove_button, LV_STATE_DISABLED);
     set_row_status(row, "Starting");
   } else {
     set_row_status(row, "Retry");
@@ -266,6 +274,33 @@ void row_clicked(lv_event_t * event) {
   select_row(row);
 }
 
+void remove_downloads_clicked(lv_event_t *) {
+  if (!storage_ready || job == Job::Download) {
+    return;
+  }
+  lv_obj_t * status = lv_obj_get_child(remove_button, 1);
+  if (activate(default_id, true, false) != Activation::Success) {
+    lv_label_set_text(status, "Save failed");
+    return;
+  }
+
+  const bool removed = theme_store::remove_downloaded_themes();
+  refresh_statuses();
+  lv_label_set_text(status, removed ? "" : "Retry");
+  if (removed) {
+    lv_screen_load(home);
+  }
+}
+
+lv_obj_t * focus_button(size_t index) {
+  return index == rows.size() ? remove_button : rows[index].button;
+}
+
+void style_focus(lv_obj_t * button) {
+  lv_obj_set_style_outline_width(button, 2, LV_STATE_FOCUSED);
+  lv_obj_set_style_outline_color(button, lv_color_white(), LV_STATE_FOCUSED);
+}
+
 void add_row(const char * name) {
   lv_obj_t * button = theme_item_create(list, name, "");
   if (!button) {
@@ -275,8 +310,7 @@ void add_row(const char * name) {
   lv_obj_t * title = lv_obj_get_child(button, 0);
   lv_obj_set_width(title, lv_pct(58));
   lv_label_set_long_mode(title, LV_LABEL_LONG_MODE_DOTS);
-  lv_obj_set_style_outline_width(button, 2, LV_STATE_FOCUSED);
-  lv_obj_set_style_outline_color(button, lv_color_white(), LV_STATE_FOCUSED);
+  style_focus(button);
   lv_obj_add_event_cb(button, row_clicked, LV_EVENT_CLICKED,
                       reinterpret_cast<void *>(static_cast<uintptr_t>(rows.size())));
   rows.push_back({button, lv_obj_get_child(button, 1)});
@@ -287,7 +321,24 @@ void show_catalog_status(const char * text) {
   lv_obj_set_hidden(catalog_label, !*text);
 }
 
+void on_selector_open(lv_event_t *) {
+  if (!storage_ready || job != Job::None) {
+    return;
+  }
+  if (!WiFi.isConnected()) {
+    show_catalog_status(themes.empty() ? "Connect to Wi-Fi to load themes" : "");
+  } else if (theme_store::fetch_catalog()) {
+    show_catalog_status("Loading theme catalog");
+    job = Job::Catalog;
+  } else {
+    show_catalog_status("Catalog unavailable");
+  }
+}
+
 void rebuild_list() {
+  if (remove_button) {
+    lv_obj_remove_state(remove_button, LV_STATE_FOCUSED);
+  }
   lv_obj_clean(list);
   rows.clear();
   focused = no_row;
@@ -304,12 +355,11 @@ void rebuild_list() {
 void finish_job(theme_store::Result result) {
   const bool success = result == theme_store::Result::Success;
   if (job == Job::Catalog) {
-    catalog_current = success && theme_store::accept_catalog(themes);
-    if (catalog_current) {
+    if (success && theme_store::accept_catalog(themes)) {
       rebuild_list();
       show_catalog_status(themes.empty() ? "No downloadable themes" : "");
     } else {
-      show_catalog_status("Catalog unavailable. Retrying soon");
+      show_catalog_status("Catalog unavailable");
     }
   } else {
     if (success) {
@@ -323,6 +373,7 @@ void finish_job(theme_store::Result result) {
       set_row_status(downloading, "Retry");
     }
     downloading = no_row;
+    lv_obj_remove_state(remove_button, LV_STATE_DISABLED);
   }
   job = Job::None;
 }
@@ -335,6 +386,7 @@ void init(lv_obj_t * default_screen, lv_obj_t * selector_screen, bool filesystem
   list = lv_obj_find_by_name(selector, "theme_list");
   lv_obj_add_event_cb(home, on_gesture, LV_EVENT_GESTURE, nullptr);
   lv_obj_add_event_cb(selector, on_gesture, LV_EVENT_GESTURE, nullptr);
+  lv_obj_add_event_cb(selector, on_selector_open, LV_EVENT_SCREEN_LOADED, nullptr);
   lv_screen_load(home);
 
   storage_ready = filesystem_ready && theme_store::init();
@@ -346,7 +398,12 @@ void init(lv_obj_t * default_screen, lv_obj_t * selector_screen, bool filesystem
     }
   }
   rebuild_list();
+  remove_button = theme_item_create(selector, "Remove downloaded themes", "");
+  lv_obj_set_name_static(remove_button, "remove_downloaded_themes");
+  style_focus(remove_button);
+  lv_obj_add_event_cb(remove_button, remove_downloads_clicked, LV_EVENT_CLICKED, nullptr);
   if (!storage_ready) {
+    lv_obj_add_state(remove_button, LV_STATE_DISABLED);
     show_catalog_status("Theme storage unavailable");
   } else if (themes.empty()) {
     show_catalog_status("Connect to Wi-Fi to load themes");
@@ -354,40 +411,17 @@ void init(lv_obj_t * default_screen, lv_obj_t * selector_screen, bool filesystem
 }
 
 void update() {
-  if (!storage_ready) {
+  if (job == Job::None) {
     return;
   }
-  const bool online = WiFi.isConnected();
-  if (online && !was_online) {
-    catalog_current = false;
-    catalog_attempted = false;
-  }
-  was_online = online;
-
-  if (job != Job::None) {
-    const auto result = theme_store::result();
-    if (result != theme_store::Result::Running) {
-      finish_job(result);
-    } else if (job == Job::Download) {
-      const int progress = theme_store::progress();
-      if (progress != shown_progress) {
-        shown_progress = progress;
-        lv_label_set_text_fmt(rows[downloading].status, "%d%%", progress);
-      }
-    }
-    return;
-  }
-
-  const uint32_t now = millis();
-  if (online && !catalog_current &&
-      (!catalog_attempted || now - last_catalog_attempt >= catalog_retry_ms)) {
-    catalog_attempted = true;
-    last_catalog_attempt = now;
-    if (theme_store::fetch_catalog()) {
-      show_catalog_status("Loading theme catalog");
-      job = Job::Catalog;
-    } else {
-      show_catalog_status("Catalog unavailable. Retrying soon");
+  const auto result = theme_store::result();
+  if (result != theme_store::Result::Running) {
+    finish_job(result);
+  } else if (job == Job::Download) {
+    const int progress = theme_store::progress();
+    if (progress != shown_progress) {
+      shown_progress = progress;
+      lv_label_set_text_fmt(rows[downloading].status, "%d%%", progress);
     }
   }
 }
@@ -401,16 +435,18 @@ void focus_next() {
     return;
   }
   if (focused != no_row) {
-    lv_obj_remove_state(rows[focused].button, LV_STATE_FOCUSED);
+    lv_obj_remove_state(focus_button(focused), LV_STATE_FOCUSED);
   }
-  focused = focused == no_row ? 0 : (focused + 1) % rows.size();
-  lv_obj_add_state(rows[focused].button, LV_STATE_FOCUSED);
-  lv_obj_scroll_to_view_recursive(rows[focused].button, LV_ANIM_ON);
+  const size_t count = rows.size() + (storage_ready && job != Job::Download ? 1 : 0);
+  focused = focused == no_row ? 0 : (focused + 1) % count;
+  lv_obj_t * button = focus_button(focused);
+  lv_obj_add_state(button, LV_STATE_FOCUSED);
+  lv_obj_scroll_to_view_recursive(button, LV_ANIM_ON);
 }
 
 void select_focused() {
   if (lv_screen_active() == selector && focused != no_row) {
-    select_row(focused);
+    lv_obj_send_event(focus_button(focused), LV_EVENT_CLICKED, nullptr);
   }
 }
 

@@ -18,7 +18,9 @@ The default catalog URL points to [lib/xml_thermostat/screens/index.json](lib/xm
 
 The firmware reads the catalog produced by the screen packager. Each catalog entry points to a screen folder's manifest, which lists the XML entry file and the font and image binaries. The folder name identifies the screen in the cache. [Screen packaging instructions](lib/xml_thermostat/screens/README.md)
 
-Tap a theme to download or open it. On Core Basic, use Button B to move between themes and Button C to select one. Each row shows its download percentage. Completed themes and the catalog stay in LittleFS under `/themes`. The device saves the selected theme ID in Preferences and restores the cached screen after reboot, including when offline. The built-in Default screen is available if the cached screen cannot load.
+The selector checks for catalog updates when you open it while connected to Wi-Fi. The cached catalog is available offline. Tap a theme to download or open it. On Core Basic, use Button B to move between themes and Button C to select one. Each row shows its download percentage. Completed themes and the catalog stay in LittleFS under `/themes`. The device saves the selected theme ID in Preferences and restores the cached screen after reboot, including when offline. The built-in Default screen is available if the cached screen cannot load.
+
+Select **Remove downloaded themes** to clear the saved theme files and return to Default. The catalog stays available so you can download themes again.
 
 ## Supported Boards
 

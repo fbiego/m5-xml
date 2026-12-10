@@ -57,13 +57,15 @@ static uint32_t xml_thermostat_target = XML_THERMOSTAT_COMPILE_TARGET;
  * Fonts
  *----------------*/
 
-
+lv_font_t * font_sony_24;
 
 /*----------------
  * Images
  *----------------*/
 
-
+/* Targets: any */
+const void * img_lvgl = NULL;
+extern const void * img_lvgl_data;
 
 /*----------------
  * Global styles
@@ -89,19 +91,40 @@ lv_subject_t * subject_accent_color;
 
 void xml_thermostat_init_gen(const char * asset_path)
 {
+    char buf[256];
+
 
     /*----------------
      * Fonts
      *----------------*/
 
+    /* Targets: any */
 
+    #if XML_THERMOSTAT_CHECK_COMPILE_TARGET(XML_THERMOSTAT_TARGET_ALL)
+    if (xml_thermostat_check_target(XML_THERMOSTAT_TARGET_ALL)) {
+        if (!font_sony_24) {
+            /* font_sony_24 */
+            /* create bin font 'font_sony_24' from file */
+            lv_snprintf(buf, 256, "%s%s", asset_path, "fonts/font_sony_24.bin");
+            font_sony_24 = lv_binfont_create(buf);
 
+        }
+    }
+    #endif
 
     /*----------------
      * Images
      *----------------*/
 
-
+    /* Targets: any */
+    #if XML_THERMOSTAT_CHECK_COMPILE_TARGET(XML_THERMOSTAT_TARGET_ALL)
+    if (xml_thermostat_check_target(XML_THERMOSTAT_TARGET_ALL)) {
+        /* img_lvgl */
+        if (!img_lvgl) {
+            img_lvgl = &img_lvgl_data;
+        }
+    }
+    #endif
 
     /*----------------
      * Global styles
@@ -133,8 +156,12 @@ void xml_thermostat_init_gen(const char * asset_path)
 #if defined(LV_USE_XML) && LV_USE_XML
     /* Register widgets */
 
+    /* Check all fonts / default if needed. This prevents fonts that are used in one target but
+       defined in another from causing assertion failures during rendering of the Preview. */
+    check_font(&font_sony_24, "font_sony_24");
 
     /* Register fonts */
+    lv_xml_register_font(NULL, "font_sony_24", font_sony_24);
 
     /* Register subjects */
     lv_xml_register_subject(NULL, "subject_room", subject_room);
@@ -148,6 +175,7 @@ void xml_thermostat_init_gen(const char * asset_path)
     /* Register easing callbacks */
 
     /* Register images */
+    lv_xml_register_image(NULL, "img_lvgl", img_lvgl);
 #endif
 
 #if !defined(LV_USE_XML) || LV_USE_XML == 0

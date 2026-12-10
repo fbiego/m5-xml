@@ -34,6 +34,8 @@
 			style_bg_color="{subject_accent_color}"
 			style_bg_color-indicator="{subject_accent_color}"
 			style_bg_color-knob="{subject_accent_color}"
+			ext_click_area="20"
+			gesture_bubble="false"
 		/>
 
 		<lv_label bind_text="subject_temp" bind_text-fmt="Target: %d °C" />

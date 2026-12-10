@@ -2,7 +2,7 @@
   "screens": [
     {
       "name": "Test",
-      "total_size": 8135,
+      "total_size": 8184,
       "manifest": "screen_test/manifest.json"
     }
   ]

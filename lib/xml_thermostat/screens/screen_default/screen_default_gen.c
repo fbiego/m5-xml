@@ -81,6 +81,8 @@ lv_obj_t * screen_default_create(void)
         lv_subject_add_observer_obj(subject_accent_color, screen_default_lv_slider_0_style_bg_color_binding_cb, lv_slider_0, NULL);
         lv_subject_add_observer_obj(subject_accent_color, screen_default_lv_slider_0_style_bg_color_binding_cb_2, lv_slider_0, NULL);
         lv_subject_add_observer_obj(subject_accent_color, screen_default_lv_slider_0_style_bg_color_binding_cb_3, lv_slider_0, NULL);
+        lv_obj_set_ext_click_area(lv_slider_0, 20);
+        lv_obj_set_gesture_bubble(lv_slider_0, false);
 
         lv_obj_t * lv_label_1 = lv_label_create(lv_obj_0);
         lv_label_bind_text(lv_label_1, subject_temp, "Target: %d °C");
