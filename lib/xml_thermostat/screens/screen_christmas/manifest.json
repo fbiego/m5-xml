@@ -1,0 +1,9 @@
+{
+  "name": "Christmas",
+  "total_size": 154961,
+  "fonts": [],
+  "images": [
+    "img_xmas_wallpaper.bin"
+  ],
+  "entry": "screen_christmas.xml"
+}

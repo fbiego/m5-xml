@@ -1,6 +1,11 @@
 {
   "screens": [
     {
+      "name": "Christmas",
+      "total_size": 154961,
+      "manifest": "screen_christmas/manifest.json"
+    },
+    {
       "name": "Test",
       "total_size": 8184,
       "manifest": "screen_test/manifest.json"
