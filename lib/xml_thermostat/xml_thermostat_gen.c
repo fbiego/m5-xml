@@ -66,6 +66,8 @@ lv_font_t * font_sony_24;
 /* Targets: any */
 const void * img_lvgl = NULL;
 extern const void * img_lvgl_data;
+const void * img_xmas_wallpaper = NULL;
+extern const void * img_xmas_wallpaper_data;
 
 /*----------------
  * Global styles
@@ -75,6 +77,7 @@ extern const void * img_lvgl_data;
  * Subjects
  *----------------*/
 
+lv_subject_t * subject_brightness;
 lv_subject_t * subject_room;
 lv_subject_t * subject_temp;
 lv_subject_t * subject_bg_color;
@@ -123,6 +126,10 @@ void xml_thermostat_init_gen(const char * asset_path)
         if (!img_lvgl) {
             img_lvgl = &img_lvgl_data;
         }
+        /* img_xmas_wallpaper */
+        if (!img_xmas_wallpaper) {
+            img_xmas_wallpaper = &img_xmas_wallpaper_data;
+        }
     }
     #endif
 
@@ -133,6 +140,8 @@ void xml_thermostat_init_gen(const char * asset_path)
     /*----------------
      * Subjects
      *----------------*/
+    subject_brightness = lv_subject_create(LV_SUBJECT_TYPE_INT);
+    lv_subject_set_int(subject_brightness, 150);
     subject_room = lv_subject_create(LV_SUBJECT_TYPE_INT);
     lv_subject_set_int(subject_room, 21);
     subject_temp = lv_subject_create(LV_SUBJECT_TYPE_INT);
@@ -164,6 +173,7 @@ void xml_thermostat_init_gen(const char * asset_path)
     lv_xml_register_font(NULL, "font_sony_24", font_sony_24);
 
     /* Register subjects */
+    lv_xml_register_subject(NULL, "subject_brightness", subject_brightness);
     lv_xml_register_subject(NULL, "subject_room", subject_room);
     lv_xml_register_subject(NULL, "subject_temp", subject_temp);
     lv_xml_register_subject(NULL, "subject_bg_color", subject_bg_color);
@@ -176,6 +186,7 @@ void xml_thermostat_init_gen(const char * asset_path)
 
     /* Register images */
     lv_xml_register_image(NULL, "img_lvgl", img_lvgl);
+    lv_xml_register_image(NULL, "img_xmas_wallpaper", img_xmas_wallpaper);
 #endif
 
 #if !defined(LV_USE_XML) || LV_USE_XML == 0

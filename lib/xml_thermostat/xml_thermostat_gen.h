@@ -99,11 +99,13 @@ extern lv_font_t * font_sony_24;
 
 /* Targets: any */
 extern const void * img_lvgl;
+extern const void * img_xmas_wallpaper;
 
 /*----------------
  * Subjects
  *----------------*/
 
+extern lv_subject_t * subject_brightness;
 extern lv_subject_t * subject_room;
 extern lv_subject_t * subject_temp;
 extern lv_subject_t * subject_bg_color;

@@ -58,6 +58,14 @@ static void set_screen_brightness_level(uint8_t value) {
 #endif
 }
 
+void brightness_observer_cb(lv_observer_t * observer, lv_subject_t * subject) {
+  if (subject == nullptr) {
+    return;
+  }
+  const uint32_t brightness = lv_subject_get_int(subject);
+  set_screen_brightness_level(brightness);
+}
+
 void setup() {
 
   Serial.begin(115200);
@@ -73,7 +81,7 @@ void setup() {
   tft.initDMA();
   tft.startWrite();
   tft.fillScreen(0x0000);
-  set_screen_brightness_level(255);
+  set_screen_brightness_level(150);
   board::after_display_init();
 
 #if BOARD_ROTATION_LOCKED == 1 && BOARD_ROTATION_VALUE >= 0
@@ -86,6 +94,7 @@ void setup() {
 
   xml_thermostat_init("");
 
+  lv_subject_add_observer(subject_brightness, brightness_observer_cb, NULL);
   lv_obj_t * screen_main = screen_default_create();
   lv_obj_t * screen_selector = screen_selector_create();
   theme_selector::init(screen_main, screen_selector, filesystem_ready);

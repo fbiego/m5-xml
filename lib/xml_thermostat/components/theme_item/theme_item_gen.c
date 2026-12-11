@@ -60,6 +60,7 @@ lv_obj_t * theme_item_create(lv_obj_t * parent, const char * theme, const char *
         lv_obj_t * lv_button_0 = lv_button_create(parent);
         lv_obj_set_name_static(lv_button_0, "theme_item_#");
         lv_subject_add_observer_obj(subject_accent_color, theme_item_lv_button_0_style_bg_color_binding_cb, lv_button_0, NULL);
+        lv_obj_set_style_bg_color(lv_button_0, lv_color_hex(0xee591d), LV_STATE_USER_1);
         lv_subject_add_observer_obj(subject_text_color, theme_item_lv_button_0_style_text_color_binding_cb, lv_button_0, NULL);
 
         lv_obj_add_style(lv_button_0, &style_base, 0);

@@ -7,6 +7,8 @@
 
 	<subjects>
 		<!-- Add <int>, <string>, or <float> subjects here -->
+
+		<int name="subject_brightness" value="150" />
 		<int name="subject_room" value="21" />
 		<int name="subject_temp" value="22" />
 
@@ -22,6 +24,11 @@
 			name="img_lvgl"
 			src_path="images/img_lvgl.png"
 			color_format="a1"
+		/>
+		<data
+			name="img_xmas_wallpaper"
+			src_path="images/img_xmas_wallpaper.png"
+			color_format="rgb565"
 		/>
 	</images>
 

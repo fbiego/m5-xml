@@ -400,6 +400,7 @@ void init(lv_obj_t * default_screen, lv_obj_t * selector_screen, bool filesystem
   rebuild_list();
   remove_button = theme_item_create(selector, "Remove downloaded themes", "");
   lv_obj_set_name_static(remove_button, "remove_downloaded_themes");
+  lv_obj_add_state(remove_button, LV_STATE_USER_1);
   style_focus(remove_button);
   lv_obj_add_event_cb(remove_button, remove_downloads_clicked, LV_EVENT_CLICKED, nullptr);
   if (!storage_ready) {

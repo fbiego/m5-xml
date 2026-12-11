@@ -3,7 +3,7 @@
 		<style
 			name="style_main"
 			pad_all="12"
-			pad_row="4"
+			pad_row="8"
 			layout="flex"
 			flex_flow="column"
 		/>
@@ -12,7 +12,7 @@
 			width="100%"
 			height="content"
 			pad_row="12"
-			pad_all="8"
+			pad_ver="8"
 			layout="flex"
 			flex_flow="column"
 		/>
@@ -27,13 +27,24 @@
 		<style name="style_main" />
 
 		<lv_label name="wifi_state" width="100%" text="Not Connected" />
+		<lv_label width="100%" text="Display Brightness" />
+
+		<lv_slider
+			width="100%"
+			min_value="1"
+			max_value="255"
+			bind_value="subject_brightness"
+			style_bg_color="{subject_accent_color}"
+			style_bg_color-indicator="{subject_accent_color}"
+			style_bg_color-knob="{subject_accent_color}"
+			ext_click_area="20"
+			gesture_bubble="false"
+		/>
 		<lv_label width="100%" text="Choose your preferred theme" />
 		<lv_obj name="theme_list">
 			<remove_style_all />
 			<style name="style_cont" />
 			<theme_item />
-			<theme_item theme="Christmas" status="14kb" />
-			<theme_item theme="New Year" status="14kb" />
 		</lv_obj>
 	</view>
 </screen>

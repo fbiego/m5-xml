@@ -28,6 +28,9 @@
 
 static void screen_selector_lv_obj_0_style_bg_color_binding_cb(lv_observer_t * observer, lv_subject_t * subject);
 static void screen_selector_lv_obj_0_style_text_color_binding_cb(lv_observer_t * observer, lv_subject_t * subject);
+static void screen_selector_lv_slider_0_style_bg_color_binding_cb(lv_observer_t * observer, lv_subject_t * subject);
+static void screen_selector_lv_slider_0_style_bg_color_binding_cb_2(lv_observer_t * observer, lv_subject_t * subject);
+static void screen_selector_lv_slider_0_style_bg_color_binding_cb_3(lv_observer_t * observer, lv_subject_t * subject);
 
 /**********************
  *   GLOBAL FUNCTIONS
@@ -48,13 +51,13 @@ lv_obj_t * screen_selector_create(void)
         lv_style_init(&style_cont);
 
         lv_style_set_pad_all(&style_main, 12);
-        lv_style_set_pad_row(&style_main, 4);
+        lv_style_set_pad_row(&style_main, 8);
         lv_style_set_layout(&style_main, LV_LAYOUT_FLEX);
         lv_style_set_flex_flow(&style_main, LV_FLEX_FLOW_COLUMN);
         lv_style_set_width(&style_cont, lv_pct(100));
         lv_style_set_height(&style_cont, LV_SIZE_CONTENT);
         lv_style_set_pad_row(&style_cont, 12);
-        lv_style_set_pad_all(&style_cont, 8);
+        lv_style_set_pad_ver(&style_cont, 8);
         lv_style_set_layout(&style_cont, LV_LAYOUT_FLEX);
         lv_style_set_flex_flow(&style_cont, LV_FLEX_FLOW_COLUMN);
 
@@ -79,17 +82,28 @@ lv_obj_t * screen_selector_create(void)
 
         lv_obj_t * lv_label_0 = lv_label_create(lv_obj_0);
         lv_obj_set_width(lv_label_0, lv_pct(100));
-        lv_label_set_text(lv_label_0, "Choose your preferred theme");
+        lv_label_set_text(lv_label_0, "Display Brightness");
+
+        lv_obj_t * lv_slider_0 = lv_slider_create(lv_obj_0);
+        lv_obj_set_width(lv_slider_0, lv_pct(100));
+        lv_slider_set_min_value(lv_slider_0, 1);
+        lv_slider_set_max_value(lv_slider_0, 255);
+        lv_slider_bind_value(lv_slider_0, subject_brightness);
+        lv_subject_add_observer_obj(subject_accent_color, screen_selector_lv_slider_0_style_bg_color_binding_cb, lv_slider_0, NULL);
+        lv_subject_add_observer_obj(subject_accent_color, screen_selector_lv_slider_0_style_bg_color_binding_cb_2, lv_slider_0, NULL);
+        lv_subject_add_observer_obj(subject_accent_color, screen_selector_lv_slider_0_style_bg_color_binding_cb_3, lv_slider_0, NULL);
+        lv_obj_set_ext_click_area(lv_slider_0, 20);
+        lv_obj_set_gesture_bubble(lv_slider_0, false);
+
+        lv_obj_t * lv_label_1 = lv_label_create(lv_obj_0);
+        lv_obj_set_width(lv_label_1, lv_pct(100));
+        lv_label_set_text(lv_label_1, "Choose your preferred theme");
 
         lv_obj_t * theme_list = lv_obj_create(lv_obj_0);
         lv_obj_set_name(theme_list, "theme_list");
         lv_obj_remove_style_all(theme_list);
         lv_obj_add_style(theme_list, &style_cont, 0);
         theme_item_create(theme_list, "Default", "Local");
-
-        theme_item_create(theme_list, "Christmas", "14kb");
-
-        theme_item_create(theme_list, "New Year", "14kb");
 
         the_root = lv_obj_0;
     }
@@ -116,5 +130,26 @@ static void screen_selector_lv_obj_0_style_text_color_binding_cb(lv_observer_t *
     LV_UNUSED(subject);
     lv_obj_t * obj = lv_observer_get_target_obj(observer);
     lv_obj_set_style_text_color(obj, lv_subject_get_color(subject_text_color), 0);
+}
+
+static void screen_selector_lv_slider_0_style_bg_color_binding_cb(lv_observer_t * observer, lv_subject_t * subject)
+{
+    LV_UNUSED(subject);
+    lv_obj_t * obj = lv_observer_get_target_obj(observer);
+    lv_obj_set_style_bg_color(obj, lv_subject_get_color(subject_accent_color), 0);
+}
+
+static void screen_selector_lv_slider_0_style_bg_color_binding_cb_2(lv_observer_t * observer, lv_subject_t * subject)
+{
+    LV_UNUSED(subject);
+    lv_obj_t * obj = lv_observer_get_target_obj(observer);
+    lv_obj_set_style_bg_color(obj, lv_subject_get_color(subject_accent_color), LV_PART_INDICATOR);
+}
+
+static void screen_selector_lv_slider_0_style_bg_color_binding_cb_3(lv_observer_t * observer, lv_subject_t * subject)
+{
+    LV_UNUSED(subject);
+    lv_obj_t * obj = lv_observer_get_target_obj(observer);
+    lv_obj_set_style_bg_color(obj, lv_subject_get_color(subject_accent_color), LV_PART_KNOB);
 }
 
