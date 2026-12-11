@@ -1,0 +1,9 @@
+{
+  "name": "Xmass",
+  "total_size": 155058,
+  "fonts": [],
+  "images": [
+    "img_xmas_wallpaper.bin"
+  ],
+  "entry": "screen_xmass.xml"
+}

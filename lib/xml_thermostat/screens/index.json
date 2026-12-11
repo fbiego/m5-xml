@@ -1,3 +1,9 @@
 {
-  "screens": []
+  "screens": [
+    {
+      "name": "Xmass",
+      "total_size": 155058,
+      "manifest": "screen_xmass/manifest.json"
+    }
+  ]
 }

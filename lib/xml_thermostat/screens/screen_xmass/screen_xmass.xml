@@ -1,0 +1,61 @@
+<screen>
+	<styles>
+		<style
+			name="style_main"
+			pad_row="16"
+			layout="flex"
+			flex_flow="column"
+			flex_main_place="center"
+			flex_cross_place="center"
+			flex_track_place="center"
+		/>
+	</styles>
+	<view
+		extends="lv_obj"
+		style_bg_color="{subject_bg_color}"
+		style_text_color="{subject_text_color}"
+		style_bg_image_src="img_xmas_wallpaper"
+	>
+		<style name="style_main" />
+
+		<lv_label bind_text="subject_room" bind_text-fmt="Room: %d °C" />
+
+		<lv_slider
+			width="200"
+			min_value="18"
+			max_value="28"
+			bind_value="subject_temp"
+			style_bg_color="{subject_accent_color}"
+			style_bg_color-indicator="{subject_accent_color}"
+			style_bg_color-knob="{subject_accent_color}"
+			ext_click_area="20"
+			gesture_bubble="false"
+		/>
+
+		<lv_label bind_text="subject_temp" bind_text-fmt="Target: %d °C" />
+
+		<lv_button
+			width="100"
+			height="40"
+			style_bg_color="{subject_accent_color}"
+		>
+			<lv_label text="Boost" align="center" />
+		</lv_button>
+
+		<set_subject_event
+			subject="subject_bg_color"
+			value="0x2a150b"
+			trigger="screen_loaded"
+		/>
+		<set_subject_event
+			subject="subject_accent_color"
+			value="0xef0a0a"
+			trigger="screen_loaded"
+		/>
+		<set_subject_event
+			subject="subject_text_color"
+			value="0xffeeee"
+			trigger="screen_loaded"
+		/>
+	</view>
+</screen>
